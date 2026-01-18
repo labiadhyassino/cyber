@@ -27,11 +27,11 @@ try:
     from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
     from tensorflow.keras.metrics import Precision, Recall, AUC
     TENSORFLOW_AVAILABLE = True
-    print(f"TensorFlow успешно загружен. Версия: {tf.__version__}")
+    print(f"TensorFlow chargé avec succès. Version : {tf.__version__}")
 except ImportError as e:
     TENSORFLOW_AVAILABLE = False
-    print(f"TensorFlow не доступен: {e}")
-    print("Будет использоваться только Random Forest")
+    print(f"TensorFlow non disponible : {e}")
+    print("Seul Random Forest sera utilisé")
 
 
 os.makedirs('../models', exist_ok=True)
@@ -40,8 +40,8 @@ os.makedirs('../reports', exist_ok=True)
 os.makedirs('../data', exist_ok=True)
 
 def create_sample_data():
-    """Создание синтетических данных для демонстрации"""
-    print("Создание синтетических данных для демонстрации...")
+    """Création de données synthétiques pour démonstration"""
+    print("Création de données synthétiques pour démonstration...")
     X, y = make_classification(
         n_samples=10000,
         n_features=30,
@@ -60,56 +60,56 @@ def create_sample_data():
     return df
 
 def load_data():
-    """Загрузка данных"""
+    """Chargement des données"""
     try:
-        # Сначала попробуем загрузить реальные данные
+        # Tentative de chargement des données réelles
         try:
             data = pd.read_csv('../data/creditcard.csv')
-            print("Загружены реальные данные creditcard.csv")
+            print("Données réelles creditcard.csv chargées")
         except FileNotFoundError:
-            print("Файл creditcard.csv не найден. Создаем синтетические данные...")
+            print("Fichier creditcard.csv non trouvé. Création de données synthétiques...")
             data = create_sample_data()
             data.to_csv('../data/creditcard.csv', index=False)
         
-        # Разделение на признаки и целевую переменную
+        # Séparation des caractéristiques et de la cible
         X = data.drop('Class', axis=1).values
         y = data['Class'].values
         
-        # Разделение на тренировочную и тестовую выборки
+        # Division en ensembles d'entraînement et de test
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=0.2, stratify=y, random_state=42
         )
         
-        # Нормализация данных
+        # Normalisation des données
         scaler = StandardScaler()
         X_train = scaler.fit_transform(X_train)
         X_test = scaler.transform(X_test)
         
-        # Сохранение scaler
+        # Sauvegarde du scaler
         joblib.dump(scaler, '../models/scaler.pkl')
         
-        print(f"Размер обучающей выборки: {X_train.shape}")
-        print(f"Размер тестовой выборки: {X_test.shape}")
-        print(f"Распределение классов в обучающей выборке: {np.bincount(y_train)}")
-        print(f"Распределение классов в тестовой выборке: {np.bincount(y_test)}")
+        print(f"Taille de l'échantillon d'entraînement : {X_train.shape}")
+        print(f"Taille de l'échantillon de test : {X_test.shape}")
+        print(f"Distribution des classes (entraînement) : {np.bincount(y_train)}")
+        print(f"Distribution des classes (test) : {np.bincount(y_test)}")
         
         return X_train, X_test, y_train, y_test
     except Exception as e:
-        print(f"Ошибка загрузки данных: {e}")
+        print(f"Erreur de chargement des données : {e}")
         return None, None, None, None
 
 def balance_data(X, y):
-    """Балансировка классов с помощью взвешивания"""
+    """Équilibrage des classes par pondération"""
     try:
         class_weights = compute_class_weight('balanced', classes=np.unique(y), y=y)
         weight_dict = {i: class_weights[i] for i in range(len(class_weights))}
         
-        print(f"Исходное распределение классов: {np.bincount(y)}")
-        print(f"Веса классов: {weight_dict}")
+        print(f"Distribution initiale des classes : {np.bincount(y)}")
+        print(f"Poids des classes : {weight_dict}")
         
         return X, y, weight_dict
     except Exception as e:
-        print(f"Ошибка балансировки данных: {e}")
+        print(f"Erreur d'équilibrage des données : {e}")
         return X, y, {0: 1, 1: 1}
 
 def cross_validate_model(model, X, y, cv=5, model_type='rf'):
@@ -124,7 +124,7 @@ def cross_validate_model(model, X, y, cv=5, model_type='rf'):
             f1_scores = []
             
             for fold, (train_idx, test_idx) in enumerate(kfold.split(X, y)):
-                print(f"Кросс-валидация нейросети: Фолд {fold+1}/{cv}")
+                print(f"Validation croisée NN : Fold {fold+1}/{cv}")
                 X_train, X_test = X[train_idx], X[test_idx]
                 y_train, y_test = y[train_idx], y[test_idx]
                 
@@ -178,31 +178,31 @@ def cross_validate_model(model, X, y, cv=5, model_type='rf'):
         }
 
 def create_comprehensive_report(results, y_test):
-    """Создание комплексного отчета сравнения моделей"""
+    """Création d'un rapport complet de comparaison des modèles"""
     try:
-        report = "ПОЛНОЕ СРАВНЕНИЕ УЛУЧШЕННЫХ МОДЕЛЕЙ\n"
+        report = "COMPARAISON COMPLÈTE DES MODÈLES AMÉLIORÉS\n"
         report += "=" * 60 + "\n\n"
         
         for model_name, result in results.items():
             report += f"{model_name}:\n"
-            report += f"  Время обучения: {result['time']:.2f} секунд\n"
+            report += f"  Temps d'entraînement : {result['time']:.2f} secondes\n"
             report += f"  Accuracy: {result['metrics']['accuracy']:.4f}\n"
             report += f"  Precision: {result['metrics']['precision']:.4f}\n"
             report += f"  Recall: {result['metrics']['recall']:.4f}\n"
             report += f"  F1-Score: {result['metrics']['f1']:.4f}\n\n"
             
-            report += "  Кросс-валидация (5-fold):\n"
+            report += "  Validation croisée (5-fold) :\n"
             cv = result['cv_scores']
             report += f"    Accuracy: {cv['accuracy'][0]:.4f} (±{cv['accuracy'][1]:.4f})\n"
             report += f"    Precision: {cv['precision'][0]:.4f} (±{cv['precision'][1]:.4f})\n"
             report += f"    Recall: {cv['recall'][0]:.4f} (±{cv['recall'][1]:.4f})\n"
             report += f"    F1-Score: {cv['f1'][0]:.4f} (±{cv['f1'][1]:.4f})\n\n"
             
-            report += "  Отчет классификации:\n"
+            report += "  Rapport de classification :\n"
             report += result['metrics']['classification_report'] + "\n"
             
          
-            report += "  Матрица ошибок:\n"
+            report += "  Matrice de confusion :\n"
             report += f"  {result['metrics']['confusion_matrix']}\n\n"
         
        
@@ -219,7 +219,7 @@ def create_comprehensive_report(results, y_test):
         colors = ['lightblue', 'lightgreen', 'lightcoral', 'lightyellow']
         
         axes[0, 0].bar(x_pos, accuracies, color=colors[:len(models)])
-        axes[0, 0].set_title('Сравнение точности моделей')
+        axes[0, 0].set_title('Comparaison de la précision des modèles')
         axes[0, 0].set_ylabel('Accuracy')
         axes[0, 0].set_ylim(0, 1)
         axes[0, 0].set_xticks(x_pos)
@@ -232,7 +232,7 @@ def create_comprehensive_report(results, y_test):
         f1_scores = [results[model_name]['metrics']['f1'] for model_name in models]
         
         axes[0, 1].bar(x_pos, f1_scores, color=colors[:len(models)])
-        axes[0, 1].set_title('Сравнение F1-Score моделей')
+        axes[0, 1].set_title('Comparaison du F1-Score des modèles')
         axes[0, 1].set_ylabel('F1-Score')
         axes[0, 1].set_ylim(0, 1)
         axes[0, 1].set_xticks(x_pos)
@@ -245,8 +245,8 @@ def create_comprehensive_report(results, y_test):
        
         times = [results[model_name]['time'] for model_name in models]
         axes[1, 0].bar(x_pos, times, color=colors[:len(models)])
-        axes[1, 0].set_title('Сравнение времени обучения (секунды)')
-        axes[1, 0].set_ylabel('Время (сек)')
+        axes[1, 0].set_title("Comparaison du temps d'entraînement (secondes)")
+        axes[1, 0].set_ylabel('Temps (sec)')
         axes[1, 0].set_xticks(x_pos)
         axes[1, 0].set_xticklabels(models, rotation=45, ha='right')
         
@@ -257,7 +257,7 @@ def create_comprehensive_report(results, y_test):
    
         axes[1, 1].bar(x_pos, cv_accuracies, yerr=cv_errors, 
                       color=colors[:len(models)], capsize=10)
-        axes[1, 1].set_title('Точность при кросс-валидации (5-fold)')
+        axes[1, 1].set_title('Précision lors de la validation croisée (5-fold)')
         axes[1, 1].set_ylabel('Accuracy')
         axes[1, 1].set_ylim(0, 1)
         axes[1, 1].set_xticks(x_pos)
@@ -290,8 +290,8 @@ def create_comprehensive_report(results, y_test):
         
         return report, fig
     except Exception as e:
-        print(f"Ошибка создания отчета: {e}")
-        return f"Ошибка создания отчета: {e}", None
+        print(f"Erreur lors de la création du rapport : {e}")
+        return f"Erreur lors de la création du rapport : {e}", None
 
 if TENSORFLOW_AVAILABLE:
     class ImprovedNeuralNetwork:
@@ -326,13 +326,13 @@ if TENSORFLOW_AVAILABLE:
                 
                 return model
             except Exception as e:
-                print(f"Ошибка создания модели: {e}")
+                print(f"Erreur lors de la création du modèle : {e}")
                 import traceback
                 traceback.print_exc()
                 return None
         
         def train(self, X_train, y_train, X_val=None, y_val=None, epochs=50, batch_size=256, class_weight=None):
-            """Обучение модели с callback'ами"""
+            """Entraînement du modèle avec callbacks"""
             try:
                 callbacks = []
                 callbacks.append(EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True, verbose=1))
@@ -352,13 +352,13 @@ if TENSORFLOW_AVAILABLE:
                 
                 return self.history
             except Exception as e:
-                print(f"Ошибка обучения нейросети: {e}")
+                print(f"Erreur lors de l'entraînement du réseau de neurones : {e}")
                 import traceback
                 traceback.print_exc()
                 return None
         
         def evaluate(self, X_test, y_test):
-            """Оценка модели"""
+            """Évaluation du modèle"""
             try:
                 y_pred_proba = self.model.predict(X_test, verbose=0)
                 y_pred = (y_pred_proba > 0.5).astype(int).flatten()
@@ -374,13 +374,13 @@ if TENSORFLOW_AVAILABLE:
                 
                 return metrics, y_pred
             except Exception as e:
-                print(f"Ошибка оценки модели: {e}")
+                print(f"Erreur lors de l'évaluation du modèle : {e}")
                 return {}, []
         
         def plot_training_history(self):
-            """Визуализация процесса обучения"""
+            """Visualisation du processus d'entraînement"""
             if self.history is None:
-                print("История обучения отсутствует. Сначала обучите модель.")
+                print("Historique d'entraînement absent. Veuillez d'abord entraîner le modèle.")
                 return None
             
             try:
@@ -430,27 +430,27 @@ if TENSORFLOW_AVAILABLE:
                 
                 return fig
             except Exception as e:
-                print(f"Ошибка визуализации истории обучения: {e}")
+                print(f"Erreur lors de la visualisation de l'historique d'entraînement : {e}")
                 return None
 
 def compare_models_improved(X_train, y_train, X_test, y_test):
-    """Сравнение улучшенных моделей"""
+    """Comparaison des modèles améliorés"""
     results = {}
     
     try:
-        # Получаем веса классов для балансировки
+        # Obtention des poids des classes pour l'équilibrage
         _, _, class_weights = balance_data(X_train, y_train)
         
-        # 1. Улучшенная нейросетевая модель (если TensorFlow доступен)
+        # 1. Modèle de réseau de neurones amélioré (si TensorFlow est disponible)
         if TENSORFLOW_AVAILABLE:
             try:
-                print("Обучение улучшенной нейросетевой модели...")
+                print("Entraînement du modèle de réseau de neurones amélioré...")
                 nn_model = ImprovedNeuralNetwork(X_train.shape[1])
                 
                 if nn_model.model is None:
-                    print("Не удалось создать нейросетевую модель")
+                    print("Impossible de créer le modèle de réseau de neurones")
                 else:
-                    # Разделяем на обучение и валидацию для ранней остановки
+                    # Division en entraînement et validation pour l'arrêt précoce
                     X_train_nn, X_val_nn, y_train_nn, y_val_nn = train_test_split(
                         X_train, y_train, test_size=0.2, stratify=y_train, random_state=42
                     )
@@ -467,21 +467,21 @@ def compare_models_improved(X_train, y_train, X_test, y_test):
                         'cv_scores': cross_validate_model(None, X_train, y_train, model_type='nn')
                     }
                     
-                    # Визуализация обучения
+                    # Visualisation de l'entraînement
                     nn_model.plot_training_history()
                     
-                    # Сохранение нейросетевой модели
+                    # Sauvegarde du modèle de réseau de neurones
                     try:
                         nn_model.model.save('../models/improved_neural_network.h5')
-                        print("Улучшенная нейросетевая модель сохранена.")
+                        print("Modèle de réseau de neurones amélioré sauvegardé.")
                     except Exception as e:
-                        print(f"Ошибка сохранения нейросетевой модели: {e}")
+                        print(f"Erreur lors de la sauvegarde du modèle de réseau de neurones : {e}")
             except Exception as e:
-                print(f"Ошибка обучения нейросети: {e}")
+                print(f"Erreur lors de l'entraînement du réseau de neurones : {e}")
         
-        # 2. Random Forest с улучшенными параметрами
+        # 2. Random Forest avec paramètres améliorés
         try:
-            print("Обучение улучшенного Random Forest...")
+            print("Entraînement de l'Improved Random Forest...")
             rf_model = RandomForestClassifier(
                 n_estimators=200,
                 max_depth=20,
@@ -515,90 +515,90 @@ def compare_models_improved(X_train, y_train, X_test, y_test):
                 'cv_scores': cross_validate_model(rf_model, X_train, y_train, model_type='rf')
             }
             
-            # Сохранение Random Forest модели
+            # Sauvegarde de l'Improved Random Forest
             joblib.dump(rf_model, '../models/improved_random_forest.pkl')
-            print("Улучшенная Random Forest модель сохранена.")
+            print("Modèle Improved Random Forest sauvegardé.")
         except Exception as e:
-            print(f"Ошибка обучения Random Forest: {e}")
+            print(f"Erreur lors de l'entraînement de Random Forest : {e}")
         
         return results
     except Exception as e:
-        print(f"Ошибка сравнения моделей: {e}")
+        print(f"Erreur lors de la comparaison des modèles : {e}")
         return {}
 
 def print_system_info():
-    """Вывод информации о системе и установленных пакетах"""
-    print("СИСТЕМНАЯ ИНФОРМАЦИЯ")
+    """Affichage des informations système et des paquets installés"""
+    print("INFORMATIONS SYSTÈME")
     print("=" * 50)
-    print(f"Python версия: {sys.version}")
-    print(f"Операционная системы: {os.name}")
+    print(f"Version Python : {sys.version}")
+    print(f"Système d'exploitation : {os.name}")
     
-    # Проверяем версии основных библиотеки
+    # Vérification des versions des bibliothèques principales
     libraries_to_check = [
         'tensorflow', 'numpy', 'pandas', 'sklearn', 
         'matplotlib', 'seaborn', 'joblib'
     ]
     
-    print("\nВерсии установленных библиотек:")
+    print("\nVersions des bibliothèques installées :")
     for lib in libraries_to_check:
         try:
             module = __import__(lib)
-            version = getattr(module, '__version__', 'неизвестно')
-            print(f"  {lib}: {version}")
+            version = getattr(module, '__version__', 'inconnu')
+            print(f"  {lib} : {version}")
         except ImportError:
-            print(f"  {lib}: не установлено")
+            print(f"  {lib} : non installé")
     
     print()
 
 def main():
     """Основная функция"""
     try:
-        print("ЗАПУСК СИСТЕМЫ СРАВНЕНИЯ МОДЕЛЕЙ")
+        print("LANCEMENT DU SYSTÈME DE COMPARAISON DES MODÈLES")
         print("=" * 60)
         
-        # Выводим системную информацию
+        # Affichage des informations système
         print_system_info()
         
-        # Загрузка данных
-        print("\nЗАГРУЗКА ДАННЫХ")
+        # Chargement des données
+        print("\nCHARGEMENT DES DONNÉES")
         print("-" * 30)
         X_train, X_test, y_train, y_test = load_data()
         
         if X_train is None:
-            print("Не удалось загрузить данные. Завершение работы.")
+            print("Impossible de charger les données. Fin du programme.")
             return
         
-        # Сравнение улучшенных моделей
-        print("\nСРАВНЕНИЕ МОДЕЛЕЙ")
+        # Comparaison des modèles améliorés
+        print("\nCOMPARAISON DES MODÈLES")
         print("-" * 30)
         results = compare_models_improved(X_train, y_train, X_test, y_test)
         
         if results:
-            # Создание отчета
-            print("\nСОЗДАНИЕ ОТЧЕТА")
+            # Création du rapport
+            print("\nCRÉATION DU RAPPORT")
             print("-" * 30)
             report, fig = create_comprehensive_report(results, y_test)
             print(report)
             
             print("\n" + "=" * 60)
-            print("СРАВНЕНИЕ УЛУЧШЕННЫх МОДЕЛЕЙ ЗАВЕРШЕНО!")
+            print("COMPARAISON DES MODÈLES AMÉLIORÉS TERMINÉE !")
             print("=" * 60)
-            print("Результаты сохранены в следующих папках:")
-            print("  📁 models/ - Обученные модели")
-            print("  📁 images/ - Графики и визуализации")
-            print("  📁 reports/ - Текстовые отчеты и JSON")
+            print("Les résultats sont enregistrés dans les dossiers suivants :")
+            print("  [MODELS] models/ - Modèles entraînés")
+            print("  [IMAGES] images/ - Graphiques et visualisations")
+            print("  [REPORTS] reports/ - Rapports texte et JSON")
             
             if TENSORFLOW_AVAILABLE:
-                print("\n✓ TensorFlow/Keras: Полностью функциональны")
+                print("\n[OK] TensorFlow/Keras : Entièrement fonctionnel")
             else:
-                print("\n⚠️  TensorFlow/Keras: Недоступны (используется только Random Forest)")
+                print("\n[WARNING] TensorFlow : Non disponible (seul Random Forest utilisé)")
                 
         else:
-            print("Не удалось получить результаты сравнения моделей.")
-            print("Проверьте логи выше для диагностики проблем.")
+            print("Impossible d'obtenir les résultats de la comparaison des modèles.")
+            print("Veuillez vérifier les logs ci-dessus pour diagnostiquer les problèmes.")
             
     except Exception as e:
-        print(f"Критическая ошибка в основной функции: {e}")
+        print(f"Erreur critique dans la fonction principale : {e}")
         import traceback
         traceback.print_exc()
 
