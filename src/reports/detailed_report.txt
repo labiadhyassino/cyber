@@ -1,15 +1,15 @@
-AI CYBERGUARD - ОТЧЕТ О СРАВНЕНИИ МОДЕЛЕЙ
+AI CYBERGUARD - RAPPORT DE COMPARAISON DES MODÈLES
 ==================================================
-Дата создания: 2025-10-04 17:38:00
+Date de création: 2026-01-18 12:19:07
 
 Random Forest:
-  Время обучения: 2.36 сек
-  Accuracy: 0.9513
+  Temps d'entraînement: 2.63 sec
+  Précision: 0.9513
   Precision: 0.9358
-  Recall: 0.7314
-  F1-Score: 0.8211
+  Rappel: 0.7314
+  Score F1: 0.8211
 
-  Отчет классификации:
+  Rapport de classification:
               precision    recall  f1-score   support
 
            0       0.95      0.99      0.97      2542
@@ -20,21 +20,21 @@ Random Forest:
 weighted avg       0.95      0.95      0.95      3000
 
 
-Neural Network:
-  Время обучения: 18.85 сек
-  Accuracy: 0.9917
-  Precision: 0.9865
-  Recall: 0.9585
-  F1-Score: 0.9723
+Réseau de Neurones:
+  Temps d'entraînement: 34.15 sec
+  Précision: 0.9900
+  Precision: 0.9714
+  Rappel: 0.9629
+  Score F1: 0.9671
 
-  Отчет классификации:
+  Rapport de classification:
               precision    recall  f1-score   support
 
-           0       0.99      1.00      1.00      2542
-           1       0.99      0.96      0.97       458
+           0       0.99      0.99      0.99      2542
+           1       0.97      0.96      0.97       458
 
     accuracy                           0.99      3000
-   macro avg       0.99      0.98      0.98      3000
+   macro avg       0.98      0.98      0.98      3000
 weighted avg       0.99      0.99      0.99      3000
 
 

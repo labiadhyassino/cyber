@@ -17,36 +17,36 @@ class TrafficAnalyzer:
         
     def basic_info(self):
         print("=" * 50)
-        print("AI CYBERGUARD - АНАЛИЗ СЕТЕВОГО ТРАФИКА")
+        print("AI CYBERGUARD - ANALYSE DU TRAFIC RÉSEAU")
         print("=" * 50)
-        print(f"Размер датасета: {self.df.shape}")
-        print(f"Период данных: {self.df['timestamp'].min()} - {self.df['timestamp'].max()}")
-        print("\nРаспределение меток:")
+        print(f"Taille du jeu de données: {self.df.shape}")
+        print(f"Période des données: {self.df['timestamp'].min()} - {self.df['timestamp'].max()}")
+        print("\nDistribution des étiquettes:")
         print(self.df['label'].value_counts())
-        print("\nТипы данных:")
+        print("\nTypes de données:")
         print(self.df.dtypes)
         
     def protocol_analysis(self):
         print("\n" + "=" * 50)
-        print("АНАЛИЗ ПРОТОКОЛОВ")
+        print("ANALYSE DES PROTOCOLES")
         print("=" * 50)
         
-        # Протоколы
+        # Protocoles
         protocol_names = {6: 'TCP', 17: 'UDP', 1: 'ICMP'}
         self.df['protocol_name'] = self.df['protocol'].map(protocol_names)
         
         protocol_counts = self.df['protocol_name'].value_counts()
-        print("Распределение по протоколам:")
+        print("Distribution par protocoles:")
         print(protocol_counts)
         
-        # Визуализация
+        # Visualisation
         plt.figure(figsize=(10, 6))
         protocol_counts.plot(kind='pie', autopct='%1.1f%%')
-        plt.title('Распределение сетевых протоколов')
+        plt.title('Distribution des protocoles réseau')
         plt.ylabel('')
         plt.tight_layout()
         
-        # Сохранение в папку images
+        # Sauvegarde dans le dossier images
         images_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'images')
         os.makedirs(images_dir, exist_ok=True)
         plt.savefig(os.path.join(images_dir, 'protocol_distribution.png'))
@@ -54,21 +54,21 @@ class TrafficAnalyzer:
         
     def traffic_analysis(self):
         print("\n" + "=" * 50)
-        print("АНАЛИЗ ТРАФИКА ПО ВРЕМЕНИ")
+        print("ANALYSE DU TRAFIC PAR HEURE")
         print("=" * 50)
         
-        # Группировка по часам
+        # Groupement par heure
         self.df['hour'] = self.df['timestamp'].dt.hour
         hourly_traffic = self.df.groupby('hour').size()
         
         plt.figure(figsize=(12, 6))
         hourly_traffic.plot(kind='bar')
-        plt.title('Сетевой трафик по часам')
-        plt.xlabel('Час дня')
-        plt.ylabel('Количество соединений')
+        plt.title('Trafic réseau par heure')
+        plt.xlabel('Heure du jour')
+        plt.ylabel('Nombre de connexions')
         plt.tight_layout()
         
-        # Сохранение в папку images
+        # Sauvegarde dans le dossier images
         images_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'images')
         os.makedirs(images_dir, exist_ok=True)
         plt.savefig(os.path.join(images_dir, 'hourly_traffic.png'))
@@ -76,33 +76,33 @@ class TrafficAnalyzer:
         
     def attack_analysis(self):
         print("\n" + "=" * 50)
-        print("АНАЛИЗ АТАК")
+        print("ANALYSE DES ATTAQUES")
         print("=" * 50)
         
-        # Только атаки
+        # Uniquement les attaques
         attacks_df = self.df[self.df['label'] != 'Normal']
         
         if len(attacks_df) > 0:
-            print("Распределение типов атак:")
+            print("Distribution des types d'attaques:")
             print(attacks_df['label'].value_counts())
             
-            # Атаки по времени
+            # Attaques par heure
             attacks_by_hour = attacks_df.groupby('hour').size()
             
             plt.figure(figsize=(12, 6))
             attacks_by_hour.plot(kind='bar', color='red')
-            plt.title('Распределение атак по времени')
-            plt.xlabel('Час дня')
-            plt.ylabel('Количество атак')
+            plt.title('Distribution des attaques par heure')
+            plt.xlabel('Heure du jour')
+            plt.ylabel("Nombre d'attaques")
             plt.tight_layout()
             
-            # Сохранение в папку images
+            # Sauvegarde dans le dossier images
             images_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'images')
             os.makedirs(images_dir, exist_ok=True)
             plt.savefig(os.path.join(images_dir, 'attacks_by_hour.png'))
             plt.show()
         else:
-            print("Атаки не обнаружены в данных")
+            print("Aucune attaque détectée dans les données")
             
     def generate_report(self):
         self.basic_info()
@@ -110,7 +110,7 @@ class TrafficAnalyzer:
         self.traffic_analysis()
         self.attack_analysis()
         
-        # Сохранение отчета
+        # Sauvegarde du rapport
         reports_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'reports')
         os.makedirs(reports_dir, exist_ok=True)
         
@@ -118,25 +118,26 @@ class TrafficAnalyzer:
         report_path = os.path.join(reports_dir, f'traffic_report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.txt')
         
         with open(report_path, 'w', encoding='utf-8') as f:
-            f.write(f"AI CYBERGUARD - ОТЧЕТ О СЕТЕВОМ ТРАФИКЕ\n")
-            f.write(f"Сгенерировано: {report_time}\n")
+            f.write(f"AI CYBERGUARD - RAPPORT DE TRAFIC RÉSEAU\n")
+            f.write(f"Généré le: {report_time}\n")
             f.write("=" * 60 + "\n\n")
-            f.write(f"Размер датасета: {self.df.shape}\n")
-            f.write(f"Период данных: {self.df['timestamp'].min()} - {self.df['timestamp'].max()}\n\n")
+            f.write(f"Taille du jeu de données: {self.df.shape}\n")
+            f.write(f"Période des données: {self.df['timestamp'].min()} - {self.df['timestamp'].max()}\n\n")
             
-            f.write("РАСПРЕДЕЛЕНИЕ МЕТОК:\n")
+            f.write("DISTRIBUTION DES ÉTIQUETTES:\n")
             f.write(str(self.df['label'].value_counts()) + "\n\n")
             
-            f.write("РАСПРЕДЕЛЕНИЕ ПРОТОКОЛОВ:\n")
+            f.write("DISTRIBUTION DES PROTOCOLES:\n")
             protocol_counts = self.df['protocol_name'].value_counts()
             f.write(str(protocol_counts) + "\n\n")
             
             if len(self.df[self.df['label'] != 'Normal']) > 0:
-                f.write("ОБНАРУЖЕННЫЕ АТАКИ:\n")
+                f.write("ATTAQUES DÉTECTÉES:\n")
                 attacks_df = self.df[self.df['label'] != 'Normal']
                 f.write(str(attacks_df['label'].value_counts()) + "\n")
                 
-        print(f"\nОтчет сохранен: {report_path}")
+        print(f"\nRapport enregistré: {report_path}")
+
 
 if __name__ == "__main__":
     analyzer = TrafficAnalyzer('data/network_traffic_demo.csv')

@@ -3,37 +3,38 @@ import subprocess
 import sys
 
 def run_script(script_name):
-    """Запуск Python скрипта"""
+    """Lancement du script Python"""
     try:
         result = subprocess.run([sys.executable, script_name], 
                               capture_output=True, text=True, cwd=os.path.dirname(__file__))
         if result.returncode == 0:
-            print(f"✓ {script_name} выполнен успешно")
+            print(f"[PASS] {script_name} exécuté avec succès")
             return True
         else:
-            print(f"✗ Ошибка в {script_name}: {result.stderr}")
+            print(f"[FAIL] Erreur dans {script_name}: {result.stderr}")
             return False
     except Exception as e:
-        print(f"✗ Не удалось запустить {script_name}: {e}")
+        print(f"[FAIL] Impossible de lancer {script_name}: {e}")
         return False
 
 def main():
-    """Генерация всех отчетов"""
+    """Génération de tous les rapports"""
     scripts_to_run = [
         "train_model.py",
         "improved_neural_network.py",
         "final_comparison.py"
     ]
     
-    print("Запуск генерации отчетов...")
+    print("Lancement de la génération des rapports...")
     
     for script in scripts_to_run:
         if not run_script(script):
-            print(f"Прерывание из-за ошибки в {script}")
+            print(f"Interruption due à une erreur dans {script}")
             return
     
-    print("Все отчеты успешно сгенерированы!")
-    print("Проверьте папки models/, reports/ и images/")
+    print("Tous les rapports ont été générés avec succès !")
+    print("Vérifiez les dossiers models/, reports/ et images/")
+
 
 if __name__ == "__main__":
     main()

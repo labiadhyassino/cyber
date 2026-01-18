@@ -194,12 +194,6 @@ Licence MIT - voir le fichier LICENSE pour plus de détails
 - [Documentation Scikit-learn](https://scikit-learn.org/)
 - [Guide TensorFlow Keras](https://www.tensorflow.org/guide/keras)
 
-## 👤 Auteur
-
-**Nurmukhammed**
-
-- GitHub: [@Nurmuhammedcoder](https://github.com/Nurmuhammedcoder)
-- Email: nekulov@internet.ru
 
 ## 🙏 Remerciements
 
@@ -208,7 +202,5 @@ Licence MIT - voir le fichier LICENSE pour plus de détails
 - Streamlit pour d'excellents outils de visualisation
 
 ---
-
-⭐ **Si vous trouvez ce projet utile, merci de lui donner une étoile !**
 
 ⚠️ **Avertissement** : Ceci est un projet éducatif. Non destiné aux applications de cybersécurité en production.

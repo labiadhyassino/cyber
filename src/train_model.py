@@ -35,9 +35,9 @@ try:
     from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau
     from tensorflow.keras.metrics import Precision, Recall, AUC
     TENSORFLOW_AVAILABLE = True
-    print(f"✓ TensorFlow {tf.__version__} chargé avec succès")
+    print(f"[OK] TensorFlow {tf.__version__} chargé avec succès")
 except Exception as e:
-    print(f"⚠️ TensorFlow non disponible: {e}")
+    print(f"[WARNING] TensorFlow non disponible: {e}")
     TENSORFLOW_AVAILABLE = False
 
 # Création des répertoires
@@ -46,7 +46,7 @@ def create_directories():
     directories = ['models', 'images', 'reports', 'data']
     for directory in directories:
         os.makedirs(directory, exist_ok=True)
-        print(f"✓ Répertoire {directory} créé")
+        print(f"[OK] Répertoire {directory} créé")
 
 def create_sample_data(n_samples=10000):
     """Création de données synthétiques pour la démonstration"""
@@ -455,12 +455,12 @@ def save_models_and_results(results):
         if model_name == 'Random Forest':
             joblib.dump(model.model, 'models/random_forest.pkl')
             joblib.dump(model.scaler, 'models/rf_scaler.pkl')
-            print(f"✓ Modèle Random Forest sauvegardé")
+            print(f"[OK] Modèle Random Forest sauvegardé")
         
         elif model_name == 'Réseau de Neurones' and TENSORFLOW_AVAILABLE:
             model.model.save('models/neural_network.h5')
             joblib.dump(model.scaler, 'models/nn_scaler.pkl')
-            print(f"✓ Modèle Réseau de Neurones sauvegardé")
+            print(f"[OK] Modèle Réseau de Neurones sauvegardé")
     
     # Sauvegarde des résultats en JSON
     json_results = {}
@@ -494,7 +494,7 @@ def save_models_and_results(results):
     with open('reports/detailed_report.txt', 'w', encoding='utf-8') as f:
         f.write(report)
     
-    print("✓ Résultats sauvegardés dans le dossier 'reports/'")
+    print("[OK] Résultats sauvegardés dans le dossier 'reports/'")
 
 def main():
     """Fonction principale"""
@@ -547,9 +547,9 @@ def main():
         print("📁 reports/ - Rapports et métriques")
         
         if TENSORFLOW_AVAILABLE:
-            print("\n✓ TensorFlow: Entièrement fonctionnel")
+            print("\n[OK] TensorFlow: Entièrement fonctionnel")
         else:
-            print("\n⚠️ TensorFlow: Non disponible (seul Random Forest utilisé)")
+            print("\n[WARNING] TensorFlow: Non disponible (seul Random Forest utilisé)")
             
     except Exception as e:
         print(f"\nErreur critique: {e}")
